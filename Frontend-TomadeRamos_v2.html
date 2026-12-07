@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscripción de Asignaturas — Prototipo IHC (versión 2)</title>
+<style>
+:root{
+  --top:#3d4145; --yellow:#f9d53e; --teal:#0f5a63; --teal-h:#0b464d; --teal-l:#e2eff0; --side-sel:#a9dbe0;
+  --bg:#f5f6f7; --card:#fff; --line:#d9dde1; --line2:#ebedef;
+  --text:#32363a; --muted:#6a6d70; --ok:#107e3e; --ok-l:#e5f3ea; --warn:#a35b00; --warn-l:#fef3e0;
+  --err:#bb0000; --err-l:#fbeaea; --r:4px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"72","Segoe UI",Arial,Helvetica,sans-serif;color:var(--text);background:var(--bg);font-size:13.5px;padding-bottom:56px}
+button{font:inherit;cursor:pointer;color:inherit}
+a,.link{color:var(--teal);cursor:pointer}
+/* ---------- Barra superior (como el portal) ---------- */
+.topbar{background:var(--top);color:#fff;display:flex;align-items:center;gap:12px;padding:0 14px;height:48px;position:sticky;top:0;z-index:40}
+.ham{background:none;border:0;color:var(--yellow);font-size:20px;padding:4px}
+.back{background:none;border:0;color:var(--yellow);font-size:20px;padding:4px;display:none}
+body.v-ins .back{display:block}
+.brand{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.brand .shield{width:24px;height:27px;background:#fff;border-radius:3px 3px 12px 12px;display:grid;place-items:center;color:var(--top);font-size:11px;font-weight:800}
+.brand span{font-variant:small-caps;font-weight:700;font-size:18px;letter-spacing:.2px}
+.crumb{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.crumb button{background:none;border:0;color:#fff;font-weight:700;padding:4px 6px;border-radius:4px}
+.search{margin-left:auto;display:flex;align-items:center;background:#fff;border-radius:3px;padding:0 8px;height:28px;width:min(300px,30vw);flex:none}
+.search input{border:0;outline:0;width:100%;font:inherit;font-style:italic}
+.tbtn{background:none;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:4px;padding:4px 9px;font-size:12.5px;white-space:nowrap;flex:none}
+.tbtn:hover{background:rgba(255,255,255,.1)}
+.tbtn.on{background:var(--yellow);color:#222;border-color:var(--yellow)}
+.avatar{width:30px;height:30px;border-radius:50%;background:#2d6fd2;display:grid;place-items:center;flex:none}
+.avatar svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2}
+body.embed .phone-btn{display:none}
+/* ---------- Estructura con barra lateral ---------- */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 48px)}
+.side{background:#fff;border-right:1px solid var(--line)}
+.side .item{display:flex;gap:10px;align-items:center;padding:9px 14px;background:var(--side-sel);font-weight:600;border-bottom:1px solid var(--line)}
+main{min-width:0}
+/* ---------- Versión 2 ---------- */
+.vtag{background:var(--yellow);color:#222;font-size:11px;font-weight:700;border-radius:3px;padding:1px 6px;margin-left:6px}
+.evalbtn{display:inline-flex;align-items:center;gap:4px;margin-top:4px;border:1px solid var(--teal);background:var(--teal-l);color:var(--teal);border-radius:12px;padding:1px 8px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.evalbtn:hover{background:var(--teal);color:#fff}
+.ev.clickable{cursor:pointer}
+.ev.clickable:hover,.ev.clickable:focus{outline:2px solid var(--c);outline-offset:-1px;filter:brightness(.97)}
+.hidden-note{font-size:12px;color:var(--muted);padding:6px 4px 0}
+.helplink{background:none;border:0;color:var(--teal);font-weight:600;text-decoration:underline;padding:0;font-size:12.5px;white-space:nowrap;align-self:center}
+.faq details{border-bottom:1px solid var(--line2);padding:8px 0}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{margin:6px 0 0;color:#444}
+.contact{background:var(--teal-l);border-radius:4px;padding:10px 12px;margin-top:12px;font-size:13px}
+/* ---------- Notas de diseño ---------- */
+.dnote{display:none;background:#fff8c9;border:1px dashed #c9a400;color:#5b4a00;font-size:12px;border-radius:6px;padding:6px 9px;margin:6px 0;line-height:1.35}
+.dnote b{color:#3d3200}
+body.notes .dnote{display:block}
+/* ---------- Inicio ---------- */
+#home{padding:16px 18px;min-height:calc(100vh - 104px);background:linear-gradient(rgba(240,243,240,.55),rgba(240,243,240,.75)),linear-gradient(160deg,#8fa48a 0%,#b9c4b2 35%,#d6d9d2 55%,#9aa898 100%)}
+#home h1{font-weight:400;color:#0f4f57;font-size:18px;margin:0 0 10px}
+.banner{display:flex;gap:12px;align-items:center;background:#fff;border-left:4px solid var(--ok);border-radius:var(--r);padding:10px 14px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.12);flex-wrap:wrap;max-width:1140px}
+.banner .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.banner .btn{margin-left:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px;max-width:1140px}
+.tile{background:var(--yellow);border:0;border-radius:4px;min-height:176px;padding:16px;text-align:left;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,0,0,.18);color:#0d3f46;position:relative;transition:box-shadow .12s}
+.tile:hover{box-shadow:0 0 0 2px #0f5a63,0 4px 10px rgba(0,0,0,.18)}
+.tile.wide{grid-column:span 2}
+.tile .t{font-size:15px;color:#0d3f46}
+.tile .s{font-size:12.5px;color:#4a5a5c}
+.tile .foot{margin-top:auto;display:flex;align-items:flex-end;gap:10px}
+.tile svg{width:28px;height:28px;stroke:#0d3f46;fill:none;stroke-width:1.5;flex:none}
+.tile .info{font-size:12.5px;color:#4a5a5c}
+.tile .badge{position:absolute;top:10px;right:10px;background:var(--ok);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px}
+.tile .renamed{font-size:11px;color:#6b5300;margin-top:4px;font-style:italic}
+/* ---------- Inscripción (estilo página de objeto del portal) ---------- */
+#ins{display:none}
+.objhead{background:#fff;border-bottom:1px solid var(--line);padding:6px 20px 12px}
+.objhead .act{color:var(--teal);font-size:13px;padding:6px 0 10px;display:flex;gap:16px}
+.objrow{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.objtitle h2{margin:0;font-weight:300;font-size:24px;letter-spacing:.3px}
+.objtitle .sub{font-size:12px;color:var(--muted);margin-top:4px}
+.attrs{display:flex;flex-wrap:wrap;border-left:1px solid var(--line);padding-left:16px;gap:4px 22px;align-items:center;min-height:40px}
+.attr{font-size:12.5px;white-space:nowrap}
+.attr .k{color:var(--muted)}
+.attr .v{font-weight:700;margin-left:4px}
+.gdot{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--ok);margin-left:6px;vertical-align:0}
+.statusbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:3px;padding:2px 8px;font-size:12px;font-weight:600}
+.pill.ok{background:var(--ok-l);color:var(--ok)}
+.pill.warn{background:var(--warn-l);color:var(--warn)}
+.pill.err{background:var(--err-l);color:var(--err)}
+.pill.gray{background:#eceef0;color:#4b555c}
+.content{padding:12px 20px}
+.steps{display:flex;gap:8px;margin:2px 0 12px;overflow-x:auto;scrollbar-width:none}
+.step{flex:1;min-width:160px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;display:flex;gap:9px;align-items:center;font-size:12.5px}
+.step .n{width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:12px}
+.step small{display:block;color:var(--muted)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);background:#fff;padding:0 20px;overflow-x:auto}
+.tabs.sub{background:transparent;padding:0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;padding:10px 12px;color:var(--text);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;font-size:13.5px}
+.tabs.sub .tab{padding:7px 10px;font-size:13px}
+.tab.active{color:var(--teal);border-color:var(--teal);font-weight:600}
+.tab .count{background:var(--err);color:#fff;border-radius:8px;padding:0 6px;font-size:11px;margin-left:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:1150px){.layout{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.panel h3{margin:0 0 2px;font-size:15px;font-weight:600}
+.panel .hint{color:var(--muted);font-size:12px;margin:0 0 10px}
+.sticky{position:sticky;top:58px}
+@media (max-width:1150px){.sticky{position:static}}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;padding:8px;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r)}
+.toolbar input[type=text],.toolbar select{border:1px solid #89919a;border-radius:3px;padding:5px 7px;font:inherit;background:#fff;min-width:0}
+.toolbar input[type=text]{flex:1;min-width:160px}
+.toolbar label{display:flex;gap:6px;align-items:center;font-size:12.5px}
+/* Botones estilo Fiori */
+.btn{border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:3px;padding:5px 10px;font-weight:600;font-size:12.5px;white-space:nowrap}
+.btn:hover{background:var(--teal-l)}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-h)}
+.btn.danger{border-color:var(--err);color:var(--err)}
+.btn.danger:hover{background:var(--err-l)}
+.btn.warn{border-color:var(--warn);color:var(--warn)}
+.btn.small{padding:3px 8px;font-size:12px}
+/* Tarjetas de asignatura */
+.course{border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;border-left:5px solid var(--c);background:#fff}
+.course-h{display:flex;gap:10px;padding:9px 11px;align-items:center;justify-content:space-between}
+.course-h .lbl{font-size:11px;font-weight:700;color:#4a4f54;letter-spacing:.2px;display:flex;gap:6px;flex-wrap:wrap}
+.course-h .name{font-weight:700;font-size:14px;margin:2px 0}
+.course-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 14px;padding:0 11px 9px;font-size:12.5px}
+.k{color:var(--muted);font-size:11px}
+.sections{background:#fafbfb;border-top:1px solid var(--line2);padding:6px 10px 10px}
+table.sec{width:100%;border-collapse:collapse;font-size:12.5px}
+table.sec th{text-align:left;font-size:11.5px;color:var(--muted);padding:6px;border-bottom:1px solid var(--line);font-weight:400;background:#f2f3f4}
+table.sec td{padding:7px 6px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.sec tr.srow{cursor:pointer}
+table.sec tr.srow:hover,table.sec tr.srow:focus-within{background:#eef6f7}
+table.sec tr.mine{background:var(--ok-l)}
+table.sec tr.pinned{box-shadow:inset 3px 0 0 var(--teal);background:#e6f2f3}
+.blk{display:block;white-space:nowrap;line-height:1.6}
+.typ{display:inline-block;font-size:10px;font-weight:700;border-radius:3px;padding:0 4px;margin-right:4px;vertical-align:1px}
+.typ.CAT{background:#dfe8fb;color:#1f4fa8}.typ.LAB{background:#e2f3e6;color:#1c6b33}.typ.TAL{background:#f4e4fa;color:#7a2595}
+.prof{background:none;border:0;padding:0;color:var(--teal);font-weight:600;text-decoration:underline dotted;text-align:left}
+.noprof{color:var(--warn);font-style:italic}
+.stars{--rt:0;position:relative;display:inline-block;font-size:13px;letter-spacing:1px;color:#d4d7da;line-height:1}
+.stars::before{content:"★★★★★"}
+.stars::after{content:"★★★★★";position:absolute;left:0;top:0;width:calc(var(--rt) / 5 * 100%);overflow:hidden;color:#e3a500;white-space:nowrap}
+.bar{height:5px;background:#e7eaec;border-radius:3px;overflow:hidden;margin-top:4px;width:84px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.bar.full i{background:var(--err)}.bar.mid i{background:#e0a100}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:11px;border-radius:3px;padding:1px 6px;background:#eceef0;color:#4b555c}
+.tag.err{background:var(--err-l);color:var(--err)}.tag.warn{background:var(--warn-l);color:var(--warn)}.tag.ok{background:var(--ok-l);color:var(--ok)}
+.peek{font-size:11px;color:var(--teal);margin-top:4px;display:block}
+/* Tabla genérica tipo portal */
+table.rt{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+table.rt th{text-align:left;font-weight:400;color:var(--muted);background:#f2f3f4;padding:7px;border-bottom:1px solid var(--line);font-size:12px}
+table.rt td{padding:8px 7px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.rt td.up{font-weight:700;font-size:12px}
+/* Calendario */
+table.cal{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+table.cal th{font-size:12px;color:var(--muted);font-weight:600;padding:4px 2px;background:#f2f3f4;border-radius:3px}
+table.cal th.free{background:var(--ok-l);color:var(--ok)}
+table.cal th small{font-weight:400}
+table.cal td{height:58px;background:#f7f8f9;border-radius:3px;vertical-align:top;padding:2px;position:relative}
+table.cal td.time{background:none;font-size:11px;color:var(--muted);text-align:right;padding-right:5px;width:70px;vertical-align:middle;white-space:nowrap}
+.ev{border-radius:3px;padding:2px 4px;font-size:11px;line-height:1.25;background:var(--cl);border-left:3px solid var(--c);height:100%;overflow:hidden;word-break:break-word}
+.ev b{display:block;font-size:11.5px}
+.ev + .ev{margin-top:2px}
+.ev.ghost{background:repeating-linear-gradient(45deg,#fff,#fff 6px,var(--cl) 6px,var(--cl) 12px);border:2px dashed var(--c);animation:pulse 1.2s infinite alternate}
+@keyframes pulse{from{opacity:.65}to{opacity:1}}
+td.clash{background:var(--err-l)!important;outline:2px solid var(--err)}
+td.clash .ev{height:auto}
+.clash-label{position:absolute;bottom:1px;right:3px;font-size:9.5px;font-weight:700;color:var(--err)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px;align-items:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;margin-top:10px}
+.summary div{background:#f2f3f4;border-radius:3px;padding:7px 9px}
+.summary .v{font-weight:700}
+.pv-banner{display:none;background:var(--teal-l);color:var(--teal);border-radius:3px;padding:6px 9px;font-size:12.5px;margin-top:8px;align-items:center;gap:8px}
+.pv-banner.show{display:flex}
+.pv-banner .btn{margin-left:auto}
+/* Lista de espera */
+.wl{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:#fff}
+.wl .pos{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;text-align:center;background:conic-gradient(var(--teal) calc(var(--p)*1%),#e5e9eb 0)}
+.wl .pos > div{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;line-height:1.05}
+.wl .pos b{font-size:22px}
+.wl .pos small{font-size:10px;color:var(--muted)}
+.wl .acts{display:flex;flex-direction:column;gap:6px}
+.switch{display:flex;gap:8px;align-items:center;font-size:12.5px}
+.empty{color:var(--muted);text-align:center;padding:26px}
+/* Barra inferior (como el portal) */
+.footbar{position:fixed;left:252px;right:14px;bottom:6px;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 -1px 6px rgba(0,0,0,.08);display:flex;align-items:center;gap:10px;padding:6px 8px;z-index:35}
+.msgbtn{border:0;border-radius:3px;padding:3px 8px;color:#fff;font-weight:700;background:#6a6d70;display:flex;gap:5px;align-items:center}
+.msgbtn.ok{background:var(--ok)}.msgbtn.err{background:var(--err)}.msgbtn.warn{background:#c87b00}.msgbtn.info{background:var(--teal)}
+.lastmsg{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.footbar .btn{margin-left:auto}
+.fab{display:none}
+/* Diálogos y avisos */
+.overlay{position:fixed;inset:0;background:rgba(20,26,30,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.overlay.show{display:flex}
+.dialog{background:#fff;border-radius:6px;max-width:560px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dialog header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;position:sticky;top:0;background:#fff}
+.dialog header h4{margin:0;font-size:15px}
+.dialog header .x{margin-left:auto;background:none;border:0;font-size:20px;color:var(--muted)}
+.dialog .body{padding:14px 16px;line-height:1.5}
+.dialog footer{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:0;background:#fff}
+.proc{background:#fff;border-radius:6px;padding:22px;max-width:420px;width:100%;text-align:center}
+.spinner{width:40px;height:40px;border-radius:50%;border:4px solid var(--teal-l);border-top-color:var(--teal);animation:spin .8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pbar{height:6px;background:#e7eaec;border-radius:3px;overflow:hidden;margin-top:12px}
+.pbar i{display:block;height:100%;width:0;background:var(--teal)}
+#toasts{position:fixed;right:16px;bottom:58px;display:flex;flex-direction:column;gap:8px;z-index:80;max-width:380px}
+.toast{background:#fff;border-radius:4px;box-shadow:0 6px 20px rgba(0,0,0,.2);padding:10px 12px;border-left:4px solid var(--ok);display:flex;gap:10px;animation:tin .25s ease}
+.toast.err{border-color:var(--err)}.toast.warn{border-color:#e0a100}.toast.info{border-color:var(--teal)}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.rating-big{display:flex;gap:14px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.rating-big .num{font-size:38px;font-weight:700;line-height:1}
+.metric{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.metric div{background:#f2f3f4;border-radius:4px;padding:8px;text-align:center}
+.metric b{display:block;font-size:18px}
+.metric small{color:var(--muted);font-size:11px}
+.review{border-left:3px solid var(--line);padding:6px 10px;margin:8px 0;background:#fafbfb}
+.review small{color:var(--muted)}
+.msglist div{padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.msglist small{color:var(--muted)}
+/* Marco de celular para presentar */
+#phoneO{z-index:90}
+.phone{width:395px;height:min(820px,92vh);background:#111;border-radius:42px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.45);position:relative}
+.phone iframe{width:100%;height:100%;border:0;border-radius:32px;background:#fff}
+.phone .notch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:120px;height:22px;background:#111;border-radius:0 0 14px 14px;z-index:2}
+.phone-close{position:absolute;top:16px;right:16px}
+
+/* =================== CELULAR =================== */
+@media (max-width:760px){
+  body{font-size:14px;padding-bottom:62px}
+  .topbar{gap:6px;padding:0 8px}
+  .brand span,.search,.ham{display:none}
+  .crumb{font-size:13px;flex:1}
+  .tbtn .lbl{display:none}
+  .shell{display:block}
+  .side{display:none}
+  #home{padding:12px}
+  .banner .btn{margin-left:0;width:100%}
+  .tiles{grid-template-columns:1fr 1fr;gap:10px}
+  .tile{min-height:120px;padding:12px}
+  .tile.wide{grid-column:span 2}
+  .tile .t{font-size:14px}
+  .objhead{padding:4px 12px 10px}
+  .objtitle h2{font-size:18px}
+  .attrs{border-left:0;padding-left:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+  .attr{background:#f2f3f4;padding:6px 8px;border-radius:3px;white-space:normal}
+  .attr .v{display:block;margin:0;font-size:15px}
+  .content{padding:10px}
+  .tabs{padding:0 8px}
+  .steps .step{min-width:150px}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .toolbar label{justify-content:space-between}
+  .course-h{flex-wrap:wrap}
+  .course-h .btn{width:100%}
+  /* tablas de secciones e inscritas pasan a tarjetas */
+  table.sec thead,table.rt thead{display:none}
+  table.sec,table.sec tbody,table.rt,table.rt tbody{display:block}
+  table.sec tr,table.rt tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px;border:1px solid var(--line);border-radius:4px;margin-bottom:8px;background:#fff}
+  table.sec td,table.rt td{display:block;border:0;padding:0}
+  table.sec td::before,table.rt td::before{content:attr(data-l);display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px}
+  table.sec td.full,table.rt td.full{grid-column:1/-1}
+  table.sec td.actcell{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  table.sec td.actcell::before{display:none}
+  table.sec td.actcell .btn{flex:1;padding:8px}
+  .sections{padding:8px}
+  /* calendario compacto */
+  table.cal{border-spacing:2px}
+  table.cal th{font-size:10.5px;padding:3px 0}
+  table.cal td{height:46px;padding:1px}
+  table.cal td.time{width:34px;font-size:9.5px;padding-right:2px}
+  table.cal td.time .end{display:none}
+  .ev{font-size:9px;padding:1px 2px;border-left-width:2px}
+  .ev b{font-size:9.5px;line-height:1.1}
+  .ev .det{display:none}
+  .ev .typ{font-size:8px;padding:0 2px;margin:1px 0 0}
+  .clash-label{font-size:8px}
+  .wl{grid-template-columns:auto 1fr}
+  .wl .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+  .wl .acts .btn{flex:1}
+  .footbar{left:6px;right:6px}
+  .lastmsg{display:none}
+  .fab{display:flex;position:fixed;right:12px;bottom:62px;z-index:36;background:var(--teal);color:#fff;border:0;border-radius:24px;padding:10px 16px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.3);gap:6px;align-items:center}
+  body:not(.v-ins) .fab{display:none}
+  .fab .dotpv{display:none;width:8px;height:8px;border-radius:50%;background:var(--yellow)}
+  .fab.pv .dotpv{display:inline-block}
+  #toasts{left:10px;right:10px;bottom:110px;max-width:none}
+  .overlay{align-items:flex-end;padding:0}
+  .dialog{border-radius:12px 12px 0 0;max-height:90vh}
+  .dialog footer .btn{flex:1;padding:9px}
+}
+@media print{
+  .topbar,.side,#home,.objhead,.steps,.tabs,.layout>.panel:first-child,#toasts,.dnote,.no-print,.footbar,.fab{display:none!important}
+  .shell{display:block}#ins{display:block!important}.layout{display:block}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= BARRA SUPERIOR ================= -->
+<div class="topbar">
+  <button class="ham" aria-label="Menú">≡</button>
+  <button class="back" onclick="go('home')" aria-label="Volver">‹</button>
+  <div class="brand"><div class="shield">UM</div><span>Universidad Mayor</span><b class="vtag">v2</b></div>
+  <div class="crumb"><button onclick="go('home')" id="crumb">Inicio ⌄</button></div>
+  <div class="search"><input type="text" placeholder="Buscar" aria-label="Buscar"></div>
+  <button class="tbtn phone-btn" onclick="openPhone()" title="Ver cómo se ve en un celular">📱<span class="lbl"> Vista celular</span></button>
+  <button class="tbtn" onclick="showHelp()" title="Preguntas frecuentes y contacto">❓<span class="lbl"> Ayuda</span></button>
+  <button class="tbtn" onclick="toggleNotes()" id="notesBtn" title="Muestra qué hallazgo de las entrevistas justifica cada elemento">📝<span class="lbl"> Notas de diseño</span></button>
+  <div class="avatar" title="Estudiante"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+</div>
+
+<div class="shell">
+  <aside class="side"><div class="item">▤ Estudiantes</div></aside>
+  <main>
+
+<!-- ================= INICIO ================= -->
+<section id="home">
+  <h1>Autoservicio Alumnos</h1>
+  <div class="banner">
+    <span class="dot"></span>
+    <div><b>Tu ventana de inscripción está abierta</b> · Tramo 2B · hasta hoy 18:00 hrs<br><span style="color:var(--muted);font-size:12.5px">Puedes armar tu horario y ver cómo queda antes de confirmar.</span></div>
+    <button class="btn primary" onclick="go('ins')">Ir a Inscripción de Asignaturas →</button>
+  </div>
+  <div class="dnote"><b>P5 · "Cuando entré no sabía qué hacer"</b> → aviso con el tramo, la hora de cierre y un acceso directo.</div>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<!-- ================= INSCRIPCIÓN ================= -->
+<section id="ins">
+  <div class="objhead">
+    <div class="act"><span class="link" onclick="renderAll();toast('info','↻','Actualizado','Cupos y listas de espera al día.')">Actualizar</span></div>
+    <div class="objrow">
+      <div class="objtitle">
+        <h2>INGENIERÍA CIVIL EN COMP. E INF.</h2>
+        <div class="sub">Año Académico 2026 2do. semestre (Pre)</div>
+      </div>
+      <div class="attrs">
+        <div class="attr"><span class="k">Ventana inscripción</span><span class="gdot"></span></div>
+        <div class="attr"><span class="k">Núm.asign.inscrita:</span><span class="v" id="kInsc">0</span></div>
+        <div class="attr"><span class="k">Núm.lista espera:</span><span class="v" id="kWait">0</span></div>
+        <div class="attr"><span class="k">Max.asign.inscribir:</span><span class="v">07</span></div>
+        <div class="attr"><span class="k">Horas semanales:</span><span class="v" id="kHours">0</span></div>
+        <div class="attr"><span class="k">Choques de horario:</span><span class="v" id="kClash">0</span></div>
+      </div>
+    </div>
+    <div class="statusbar">
+      <span class="pill ok">● Tramo 2B · cierra 18:00</span>
+      <span class="pill warn">◐ Alta demanda: tus solicitudes se procesan en orden, no recargues</span>
+    </div>
+    <div class="dnote"><b>Portal actual</b> → se mantienen los mismos datos del encabezado (ventana, asignaturas inscritas, lista de espera, máximo). <b>P5 · "el sistema se pega… no sabía si había inscrito"</b> → se agrega estado del servidor, horas y choques.</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab" data-t1="inscritas" onclick="setTab('inscritas')">Asignaturas Inscritas</button>
+    <button class="tab active" data-t1="ainscribir" onclick="setTab('ainscribir')">Asignaturas a Inscribir</button>
+  </div>
+
+  <div class="content">
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><b>Elige una asignatura</b><small>Toca "Ver secciones"</small></div></div>
+      <div class="step"><div class="n">2</div><div><b>Compara secciones</b><small>Horario, profesor y cupos</small></div></div>
+      <div class="step"><div class="n">3</div><div><b>Revisa tu horario</b><small>Toca una sección para previsualizar</small></div></div>
+      <div class="step"><div class="n">4</div><div><b>Inscribe</b><small>Te confirmamos al instante</small></div></div>
+      <button class="helplink" onclick="showHelp()">❓ ¿Necesitas ayuda?</button>
+    </div>
+    <div class="dnote"><b>P5 · "La interfaz no es intuitiva"</b> → guía de 4 pasos siempre visible.</div>
+    <div class="dnote"><b>M4 · HE1 (C-01: E1-01, E2-03, E4-03)</b> → botón «Ayuda» en la barra superior y enlace junto a la guía: preguntas frecuentes por tarea y canal de contacto.</div>
+
+    <!-- ===== A INSCRIBIR ===== -->
+    <div id="tab-ainscribir" class="layout">
+      <div class="panel">
+        <h3>Asignaturas a Inscribir</h3>
+        <p class="hint">Solo ves las asignaturas que puedes tomar según tu avance curricular.</p>
+        <div class="toolbar">
+          <input type="text" placeholder="Buscar asignatura o profesor" oninput="state.f.q=this.value;renderCourses()">
+          <label>Quiero dejar libre:
+            <select onchange="state.f.day=this.value;renderAll()">
+              <option value="">— ningún día —</option><option value="0">Lunes</option><option value="1">Martes</option><option value="2">Miércoles</option><option value="3">Jueves</option><option value="4">Viernes</option>
+            </select></label>
+          <label><span>Prefiero salir antes de las 17:00</span><input type="checkbox" onchange="state.f.early=this.checked;renderCourses()"></label>
+          <label><span>Ocultar secciones que chocan</span><input type="checkbox" id="hideChk" checked onchange="state.f.hide=this.checked;renderCourses()"></label>
+        </div>
+        <div class="dnote"><b>P2 · prefería horarios temprano · P5 · "dejar un día libre"</b> → filtros de preferencia que marcan las secciones que no te convienen.</div>
+        <div id="courses"></div>
+      </div>
+
+      <div class="panel sticky" id="calPanel">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div><h3>Horario a inscribir</h3><p class="hint" style="margin:0">Se actualiza en vivo. Pasa el mouse o toca una sección para previsualizarla.</p></div>
+          <button class="btn small no-print" style="margin-left:auto" onclick="window.print()">⬇ Descargar</button>
+        </div>
+        <div class="pv-banner" id="pvBanner"></div>
+        <div class="dnote"><b>Boceto + P1, P2, P3, P5 · "algo que me mostrara cómo está quedando"</b> → calendario semanal en vivo; ya no hace falta descargar el horario, ni usar Excel, IA o cuaderno.</div>
+        <p class="hint" style="margin:6px 0 0">Toca un ramo inscrito en el calendario para cambiar su sección o anularlo.</p>
+        <div style="margin-top:8px"><table class="cal" id="cal"></table></div>
+        <div class="legend">
+          <span><span class="typ CAT">CÁT</span>Cátedra</span>
+          <span><span class="typ LAB">LAB</span>Laboratorio</span>
+          <span><span class="typ TAL">TAL</span>Taller</span>
+          <span><span class="sw" style="border:2px dashed #555"></span>Vista previa</span>
+          <span><span class="sw" style="background:var(--err-l);outline:2px solid var(--err)"></span>Choque</span>
+        </div>
+        <div class="dnote"><b>M2 · HE6 (P2-F3, 01:46–01:59)</b> → cada ramo inscrito del calendario se puede tocar para ver su detalle, cambiar la sección o anular la inscripción.</div>
+        <div class="dnote"><b>P5 · "otro apartado para taller/clase"</b> → cada bloque indica si es cátedra, laboratorio o taller.</div>
+        <div class="summary" id="summary"></div>
+      </div>
+    </div>
+
+    <!-- ===== INSCRITAS (sub-pestañas como en el portal) ===== -->
+    <div id="tab-inscritas" style="display:none">
+      <div class="tabs sub">
+        <button class="tab active" data-t2="inscrito" onclick="setSub('inscrito')">Inscrito</button>
+        <button class="tab" data-t2="espera" onclick="setSub('espera')">Lista de espera <span class="count" id="tabWait">0</span></button>
+        <button class="tab" data-t2="anuladas" onclick="setSub('anuladas')">Asignaturas Anuladas</button>
+      </div>
+      <div id="sub-inscrito"></div>
+      <div id="sub-espera" style="display:none">
+        <p class="hint" style="color:var(--muted)">Ves tu posición real y te avisamos cuando se libere un cupo. Si hay cupo y no choca con tu horario, te inscribimos automáticamente.</p>
+        <div class="dnote"><b>P3 · "Que salga en qué posición está… Nunca me avisó"</b> + <b>captura del portal</b> (posición y capacidad aparecían en 0) → posición real, personas antes que tú y notificaciones.</div>
+        <div id="waitlist"></div>
+      </div>
+      <div id="sub-anuladas" style="display:none"></div>
+    </div>
+  </div>
+</section>
+  </main>
+</div>
+
+<!-- Barra inferior como el portal: mensajes + reiniciar -->
+<div class="footbar">
+  <button class="msgbtn" id="msgBtn" onclick="showMsgs()" title="Ver historial de mensajes">✉ <span id="msgCount">0</span></button>
+  <span class="lastmsg" id="lastMsg">Sin mensajes</span>
+  <button class="btn primary small" onclick="restart()">Comenzar desde el inicio</button>
+</div>
+<button class="fab" id="fab" onclick="scrollCal()">📅 Mi horario <span class="dotpv"></span></button>
+
+<!-- diálogos -->
+<div class="overlay" id="dlg"><div class="dialog" role="dialog" aria-modal="true"><header><h4 id="dlgT"></h4><button class="x" onclick="closeDlg()" aria-label="Cerrar">×</button></header><div class="body" id="dlgB"></div><footer id="dlgF"></footer></div></div>
+<div class="overlay" id="procO"><div class="proc"><div class="spinner"></div><b id="procT">Procesando inscripción…</b><div style="color:var(--muted);font-size:13px;margin-top:6px" id="procS"></div><div class="pbar"><i id="procBar"></i></div></div></div>
+<div class="overlay" id="phoneO"><div class="phone"><div class="notch"></div><iframe id="phoneF" title="Vista celular"></iframe></div><button class="btn phone-close" style="background:#fff" onclick="closePhone()">✕ Cerrar vista celular</button></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* ===================== DATOS DE EJEMPLO ===================== */
+const MODS=["08:00–09:10","09:30–10:40","11:00–12:10","12:30–13:40","14:00–15:10","15:30–16:40","17:00–18:10","18:30–19:40"];
+const DAYS=["Lunes","Martes","Miércoles","Jueves","Viernes"], DS=["LU","MA","MI","JU","VI"];
+const TYPE={CAT:"Cátedra",LAB:"Laboratorio",TAL:"Taller"};
+const COLORS=[["#2f6fd6","#e3ecfb"],["#1f9d6a","#e0f5ec"],["#c2410c","#fdebe1"],["#7c3aed","#efe7fd"],["#0e7490","#dff3f7"],["#b45309","#fdf0d9"],["#be185d","#fce4ef"]];
+const b=(d,m,t,sala)=>({d,m,t,sala});
+const PROFS={
+ p1:{name:"Carolina Rojas",r:4.6,apr:92,avg:5.6,n:61,tags:["Explica claro","Responde correos","Proyectos prácticos"],rev:[["Las clases son muy ordenadas y en el proyecto final se aprende mucho.",5,"2026-1"],["Exigente con los plazos, pero justa al evaluar.",4,"2025-2"]]},
+ p2:{name:"Marcelo Fuentes",r:3.4,apr:78,avg:5.0,n:40,tags:["Exigente","Material completo"],rev:[["Sabe mucho, pero a veces va muy rápido.",3,"2026-1"],["Las pruebas son difíciles, hay que estudiar con las guías.",3,"2025-2"]]},
+ p3:{name:"Andrea Muñoz",r:4.2,apr:88,avg:5.4,n:52,tags:["Buena disposición","Ejemplos reales"],rev:[["Los laboratorios ayudan mucho para la prueba.",4,"2026-1"],["Muy buena profe, siempre disponible.",5,"2025-1"]]},
+ p4:{name:"Felipe Contreras",r:4.8,apr:95,avg:6.0,n:38,tags:["Clases dinámicas","Retroalimentación"],rev:[["Las mejores clases que he tenido, muy prácticas.",5,"2026-1"],["Da feedback detallado en cada entrega.",5,"2025-2"]]},
+ p5:{name:"Valentina Soto",r:3.9,apr:84,avg:5.3,n:29,tags:["Ordenada","Muchas entregas"],rev:[["Buena profe, aunque hay harta carga de trabajo.",4,"2026-1"]]},
+ p6:{name:"Rodrigo Pérez",r:2.9,apr:65,avg:4.6,n:57,tags:["Exigente","Poco material"],rev:[["Las pruebas no se parecen a lo que se ve en clases.",2,"2026-1"],["Sabe el contenido pero cuesta seguirlo.",3,"2025-2"]]},
+ p7:{name:"Javiera Lagos",r:4.5,apr:90,avg:5.7,n:44,tags:["Explica claro","Puntual"],rev:[["Explica con mucha paciencia, recomendada.",5,"2026-1"]]},
+ p8:{name:"Tomás Herrera",r:3.7,apr:80,avg:5.1,n:33,tags:["Relajado","Pocas evaluaciones"],rev:[["Clases tranquilas, evaluaciones justas.",4,"2026-1"],["A veces se atrasa en subir notas.",3,"2025-2"]]},
+ p9:{name:"Paula Ibarra",r:4.1,apr:93,avg:5.8,n:70,tags:["Casos reales"],rev:[["Muy interesante para conocer empresas sustentables.",4,"2026-1"]]},
+ p10:{name:"Ignacio Vera",r:4.0,apr:91,avg:5.6,n:48,tags:["Salidas a terreno"],rev:[["Las salidas a terreno valen la pena.",4,"2026-1"]]}
+};
+const COURSES=[
+ {code:"INGT1003",name:"Arquitectura de Desarrollo (Móvil y Web)",short:"Arq. Móvil/Web",kind:"OBLIGATORIA",lvl:6,secs:[
+   {id:"001",p:"p1",cupo:[45,45],wait:[3,30],campus:"S-MM-ANT",bl:[b(0,0,"CAT","Sala 120"),b(0,1,"LAB","Lab. 47"),b(0,2,"LAB","Lab. 47")]},
+   {id:"002",p:"p2",cupo:[38,45],wait:[0,30],campus:"S-MM-ANT",bl:[b(2,4,"CAT","Sala 118"),b(2,5,"LAB","Lab. 47"),b(2,6,"LAB","Lab. 47")]}]},
+ {code:"INGT1004",name:"Base de Datos",short:"Base de Datos",kind:"OBLIGATORIA",lvl:6,secs:[
+   {id:"001",p:"p3",cupo:[30,40],wait:[0,30],campus:"S-MM-ANT",bl:[b(1,0,"CAT","Sala 210"),b(3,0,"CAT","Sala 210"),b(3,1,"LAB","Lab. 45")]},
+   {id:"002",p:null,cupo:[12,40],wait:[0,30],campus:"S-MM-ANT",bl:[b(1,6,"CAT","Sala 205"),b(3,6,"CAT","Sala 205"),b(3,7,"LAB","Lab. 45")]}]},
+ {code:"INGT1022",name:"Interacción Humano Computador",short:"IHC",kind:"OBLIGATORIA",lvl:6,secs:[
+   {id:"001",p:"p4",cupo:[25,35],wait:[0,20],campus:"S-MM-MCL",bl:[b(2,1,"CAT","Sala 301"),b(2,2,"TAL","Taller 3")]},
+   {id:"002",p:"p5",cupo:[34,35],wait:[0,20],campus:"S-MM-MCL",bl:[b(4,1,"CAT","Sala 301"),b(4,2,"TAL","Taller 3")]}]},
+ {code:"INGT1043",name:"Sistemas Operativos",short:"Sist. Operativos",kind:"OBLIGATORIA",lvl:6,secs:[
+   {id:"001",p:"p6",cupo:[20,40],wait:[0,30],campus:"S-MM-ANT",bl:[b(0,4,"CAT","Sala 112"),b(2,0,"CAT","Sala 112"),b(2,1,"LAB","Lab. 46")]},
+   {id:"002",p:"p6",cupo:[10,40],wait:[0,30],campus:"S-MM-ANT",bl:[b(3,3,"CAT","Sala 112"),b(3,4,"CAT","Sala 112"),b(4,4,"LAB","Lab. 46")]}]},
+ {code:"INGT1028",name:"Lenguajes de Programación",short:"Lenguajes Prog.",kind:"OBLIGATORIA",lvl:6,secs:[
+   {id:"001",p:"p7",cupo:[40,40],wait:[5,30],campus:"S-MM-ANT",bl:[b(1,4,"CAT","Sala 40"),b(1,5,"LAB","Lab. 47"),b(1,6,"LAB","Lab. 47")]},
+   {id:"002",p:"p8",cupo:[32,40],wait:[0,30],campus:"S-MM-ANT",bl:[b(1,4,"CAT","Sala 40"),b(2,4,"LAB","Lab. 47"),b(2,5,"LAB","Lab. 47")]},
+   {id:"003",p:null,cupo:[15,40],wait:[0,30],campus:"S-MM-ANT",bl:[b(1,4,"CAT","Sala 40"),b(3,5,"LAB","Lab. 47"),b(3,6,"LAB","Lab. 47")]}]},
+ {code:"CECIT107",name:"Economía Circular en las Empresas",short:"Econ. Circular",kind:"CERTIFICACIÓN",lvl:6,secs:[
+   {id:"001",p:"p9",cupo:[18,50],wait:[0,20],campus:"Online",bl:[b(4,3,"CAT","Online")]}]},
+ {code:"CECIT119",name:"El Desarrollo de las Ciudades",short:"Desarr. Ciudades",kind:"CERTIFICACIÓN",lvl:6,secs:[
+   {id:"001",p:"p10",cupo:[22,50],wait:[0,20],campus:"S-EC",bl:[b(3,7,"CAT","Sala C2")]}]}
+];
+COURSES.forEach((c,i)=>{c.c=COLORS[i%COLORS.length][0];c.cl=COLORS[i%COLORS.length][1]});
+const MAX=7;
+const state={enrolled:{INGT1004:"001",INGT1022:"001"},wait:{INGT1003:{sec:"001",pos:4,notify:true}},
+  anuladas:[{code:"CECIT108",name:"Gestión Integral de Residuos Sólidos",sec:"001",when:"10-11-2026 09:14"}],
+  open:new Set(["INGT1028"]),preview:null,pin:null,f:{q:"",day:"",early:false,hide:true},queue:118,msgs:[]};
+
+/* ===================== HELPERS ===================== */
+const $=id=>document.getElementById(id);
+const C=code=>COURSES.find(c=>c.code===code);
+const S=(code,id)=>C(code).secs.find(s=>s.id===id);
+const isMobile=()=>matchMedia("(max-width:760px)").matches;
+const stars=r=>`<span class="stars" style="--rt:${r}" aria-label="${r} de 5"></span>`;
+const typLbl=t=>t==="CAT"?"CÁT":t;
+const blkTxt=bl=>bl.map(x=>`<span class="blk"><span class="typ ${x.t}">${typLbl(x.t)}</span>${DS[x.d]} ${MODS[x.m]}</span>`).join("");
+const salas=s=>[...new Set(s.bl.map(x=>x.sala))].join(", ");
+function conflicts(code,id){
+  const out=[];
+  S(code,id).bl.forEach(x=>{
+    for(const [oc,os] of Object.entries(state.enrolled)){ if(oc===code)continue;
+      S(oc,os).bl.forEach(y=>{ if(y.d===x.d&&y.m===x.m) out.push({c:C(oc),d:x.d,m:x.m}); });
+    }});
+  return out;
+}
+function profCell(p){
+  if(!p) return `<span class="noprof" title="La universidad aún no asigna docente a esta sección">Por asignar</span>`;
+  const P=PROFS[p];
+  return `<button class="prof" onclick="event.stopPropagation();showProf('${p}')">${P.name}</button><br>${stars(P.r)} <small>${P.r.toFixed(1)}</small><br><button class="evalbtn" onclick="event.stopPropagation();showProf('${p}')" aria-label="Ver evaluación de ${P.name}">📋 Ver evaluación ›</button>`;
+}
+function cupoCell(s){
+  const [u,t]=s.cupo, free=t-u, pct=u/t*100;
+  return `<b>${free}</b> libres de ${t}<div class="bar ${free===0?"full":pct>80?"mid":""}"><i style="width:${pct}%"></i></div>`;
+}
+
+/* ===================== INICIO ===================== */
+const ICON={
+ cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="16" height="15" rx="2"/><path d="M3 10h16M7 3v4M15 3v4"/><circle cx="17" cy="17" r="4" fill="#f9d53e"/><path d="M17 15v2l1 1"/></svg>',
+ add:'<svg viewBox="0 0 24 24"><path d="M8 3h9l3 3v12H8z"/><path d="M11 8h6M5 14v7M1.5 17.5h7"/></svg>',
+ doc:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 13l2 2 4-4M9 7h6"/></svg>',
+ user:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 6h6M16 10h6"/></svg>',
+ grid:'<svg viewBox="0 0 24 24" style="fill:#0d3f46;stroke:none"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>',
+ web:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+ calc:'<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="1"/><path d="M8 6h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 19h2M12 19h2"/></svg>'
+};
+// [título, subtítulo, ícono, ancho, acción, insignia, nota, info]
+const TILES=[
+ ["Mi Horario","Asignaturas","cal",1,()=>{go('ins');setTab('inscritas')}],
+ ["Mis Calificaciones","Estudiante","user"],["Avance Curricular","Consulta plan ...","grid"],["Ficha Académica","Estudiante","user"],
+ ["Sitio Web Oficial Universidad Mayor","Acceso a sitio web.","web",0,null,null,null,"Academia UM"],
+ ["Inscripción de Asignaturas","Estudiante","add",1,()=>go('ins'),"Abierta",null,"Academia UM"],
+ ["Inscripción de Electivos","Cursos electivos","add",0,null,null,'Antes: "Inscripción Cursos Electivos"'],
+ ["Informe de inscripción","Inscripción de asigna...","doc"],
+ ["Simulación Cambio de Plan","Estudiante","calc",1],["Boletín Histórico","Estudiante","doc"],["Certificados Académicos","Solicitud de docume...","doc"],
+ ["Registro de Prácticas","Estudiante","user"]
+];
+function renderTiles(){
+  $("tiles").innerHTML=TILES.map((t,i)=>`<button class="tile ${t[3]?"wide":""}" data-i="${i}">
+    ${t[5]?`<span class="badge">● ${t[5]}</span>`:""}
+    <span class="t">${t[0]}</span><span class="s">${t[1]}</span>
+    ${t[6]?`<span class="renamed">${t[6]}</span>`:""}<span class="foot">${ICON[t[2]]}${t[7]?`<span class="info">${t[7]}</span>`:""}</span></button>`).join("")+
+    `<div class="dnote" style="grid-column:1/-1"><b>Boceto</b> → se cambió el título "Inscripción Cursos Electivos" a "Inscripción de Electivos" para evitar confusiones a los estudiantes nuevos.</div>`;
+  $("tiles").querySelectorAll(".tile").forEach(el=>el.onclick=()=>{const t=TILES[el.dataset.i]; t[4]?t[4]():toast("info","ℹ️","Prototipo","Esta sección no forma parte del prototipo de inscripción.",true)});
+}
+
+/* ===================== ASIGNATURAS A INSCRIBIR ===================== */
+function renderCourses(){
+  const q=state.f.q.trim().toLowerCase();
+  const list=COURSES.filter(c=>!q||(c.name+c.code).toLowerCase().includes(q)||c.secs.some(s=>s.p&&PROFS[s.p].name.toLowerCase().includes(q)));
+  $("courses").innerHTML=list.map(c=>{
+    const en=state.enrolled[c.code], w=state.wait[c.code], open=state.open.has(c.code);
+    const status=en?`<span class="pill ok">✓ Inscrita · Sección ${en}</span>`:w?`<span class="pill warn">⏳ Lista de espera · posición ${w.pos}</span>`:`<span class="pill gray">Sin inscribir</span>`;
+    let sum="";
+    if(en){const s=S(c.code,en);sum=`<div class="course-sum">
+      <div><div class="k">Horario</div>${blkTxt(s.bl)}</div>
+      <div><div class="k">Profesor(es)</div>${profCell(s.p)}</div>
+      <div><div class="k">Espacio docente / Campus</div>${salas(s)}<br><small>${s.campus}</small></div></div>`;}
+    return `<div class="course" style="--c:${c.c}">
+      <div class="course-h"><div>
+        <div class="lbl"><span>${c.kind}</span><span>PENDIENTE</span><span style="font-weight:400;color:var(--muted)">${c.code} · Nivel ${c.lvl}</span></div>
+        <div class="name">${c.name}</div>${status}</div>
+        <button class="btn ${open?"":"primary"}" onclick="toggleOpen('${c.code}')">${open?"Ocultar secciones ▴":en?"Modificar sección ▾":`Ver secciones (${c.secs.length}) ▾`}</button></div>
+      ${sum}${open?renderSections(c):""}</div>`;
+  }).join("")||`<div class="empty">No hay asignaturas que coincidan con "${state.f.q}".</div>`;
+  bindPreview();
+}
+function renderSections(c){
+  const en=state.enrolled[c.code];
+  let hiddenN=0;
+  const rows=c.secs.map(s=>{
+    const cf=conflicts(c.code,s.id), full=s.cupo[0]>=s.cupo[1], mine=en===s.id;
+    if(state.f.hide&&cf.length&&!mine){hiddenN++;return "";}
+    const tags=[];
+    cf.forEach(x=>tags.push(`<span class="tag err">⚠ Choca con ${x.c.short} (${DS[x.d]} ${MODS[x.m].slice(0,5)})</span>`));
+    if(state.f.day!==""&&s.bl.some(x=>x.d==state.f.day)) tags.push(`<span class="tag warn">Usa tu día libre (${DAYS[state.f.day]})</span>`);
+    if(state.f.early&&s.bl.some(x=>x.m>=6)) tags.push(`<span class="tag warn">Termina después de las 17:00</span>`);
+    if(!s.p) tags.push(`<span class="tag warn">Profesor por asignar</span>`);
+    if(!cf.length&&!full&&!mine) tags.push(`<span class="tag ok">✓ Calza con tu horario</span>`);
+    const wl=state.wait[c.code]&&state.wait[c.code].sec===s.id;
+    const pinned=state.pin&&state.pin.code===c.code&&state.pin.sec===s.id;
+    let act;
+    if(mine) act=`<span class="pill ok">✓ Inscrita</span><button class="btn danger small" onclick="event.stopPropagation();unenroll('${c.code}')">Anular inscripción</button>`;
+    else if(wl) act=`<span class="pill warn">En espera #${state.wait[c.code].pos}</span>`;
+    else if(full) act=`<button class="btn warn small" onclick="event.stopPropagation();enroll('${c.code}','${s.id}')">Sin cupo · Lista de espera</button>`;
+    else act=`<button class="btn primary small" onclick="event.stopPropagation();enroll('${c.code}','${s.id}')">${en?"Cambiar a esta sección":"Inscribir"}</button>`;
+    return `<tr class="srow ${mine?"mine":""} ${pinned?"pinned":""}" tabindex="0" data-code="${c.code}" data-sec="${s.id}">
+      <td data-l="Sección"><b>${s.id}</b>${mine?"":`<span class="peek">${pinned?"👁 En tu calendario":"👁 Previsualizar"}</span>`}</td>
+      <td data-l="Cupos">${cupoCell(s)}</td>
+      <td class="full" data-l="Horario">${blkTxt(s.bl)}<div class="tags">${tags.join("")}</div></td>
+      <td data-l="Profesor(es) · Calificación">${profCell(s.p)}</td>
+      <td data-l="Lista espera">${s.wait[0]} / ${s.wait[1]}</td>
+      <td data-l="Espacio docente">${salas(s)}<br><small style="color:var(--muted)">${s.campus}</small></td>
+      <td class="actcell">${act}</td></tr>`;
+  }).join("");
+  return `<div class="sections">
+    <table class="sec"><thead><tr><th>Sección</th><th>Cupos</th><th>Horario</th><th>Profesor(es) · Calificación</th><th>Lista espera</th><th>Espacio docente</th><th></th></tr></thead>
+    <tbody>${rows||`<tr><td class="full empty">Todas las secciones chocan con tu horario actual.</td></tr>`}</tbody></table>
+    ${hiddenN?`<div class="hidden-note">${hiddenN} secci${hiddenN===1?"ón oculta":"ones ocultas"} porque choca${hiddenN===1?"":"n"} con tu horario. <span class="link" onclick="showHidden()">Mostrarlas</span></div>`:""}
+    <div class="dnote"><b>M1 · HE2 (C-02: E1-03, E3-02)</b> → el filtro «Ocultar secciones que chocan» parte activado, se avisa cuántas secciones se ocultaron y en el aviso de choque la opción destacada es «Revisar otra sección».</div>
+    <div class="dnote"><b>Boceto + P3, P4 · "No conocía a los profesores", "qué tan buenas notas han tenido sus alumnos"</b> → calificación de la encuesta docente; el nombre abre reseñas, % de aprobación y nota promedio. <b>P2</b> → secciones sin docente dicen "Por asignar" en vez de quedar en blanco.</div>
+    <div class="dnote"><b>M3 · HE7 (C-05: E2-01 + P1-F3)</b> → botón «Ver evaluación» junto al nombre del profesor, para que se reconozca que abre su evaluación.</div>
+    <div class="dnote"><b>P4 · "hay cosas que no calzan"</b> → cada sección avisa si choca con lo ya inscrito. Solo se <b>advierte</b>, no se bloquea, para no confundir al estudiante.</div>
+  </div>`;
+}
+function bindPreview(){
+  document.querySelectorAll("tr.srow").forEach(tr=>{
+    const key={code:tr.dataset.code,sec:tr.dataset.sec};
+    tr.addEventListener("mouseenter",()=>{if(isMobile())return;state.preview=key;renderCal()});
+    tr.addEventListener("mouseleave",()=>{state.preview=null;renderCal()});
+    tr.addEventListener("click",e=>{
+      if(e.target.closest("button"))return;
+      const same=state.pin&&state.pin.code===key.code&&state.pin.sec===key.sec;
+      state.pin=same?null:key; renderCourses(); renderCal();
+      if(!same&&isMobile()) toast("info","👁","Vista previa lista",`Toca "📅 Mi horario" para ver cómo queda ${C(key.code).short} ${key.sec}.`,true);
+    });
+  });
+}
+function toggleOpen(code){state.open.has(code)?state.open.delete(code):state.open.add(code);renderCourses()}
+
+/* ===================== CALENDARIO ===================== */
+function renderCal(){
+  const grid=DAYS.map(()=>MODS.map(()=>[]));
+  for(const [code,sec] of Object.entries(state.enrolled)) S(code,sec).bl.forEach(x=>grid[x.d][x.m].push({c:C(code),s:sec,x}));
+  const pv=state.preview||state.pin;
+  const showPv=pv&&state.enrolled[pv.code]!==pv.sec;
+  if(showPv){
+    grid.forEach(day=>day.forEach((cell,i)=>{day[i]=cell.filter(e=>e.c.code!==pv.code)}));
+    S(pv.code,pv.sec).bl.forEach(x=>grid[x.d][x.m].push({c:C(pv.code),s:pv.sec,x,ghost:1}));
+  }
+  const used=new Set(); grid.forEach((d,i)=>d.forEach(c=>{if(c.length)used.add(i)}));
+  const mob=isMobile();
+  let h=`<tr><th style="background:none"></th>${DAYS.map((d,i)=>`<th class="${used.has(i)?"":"free"}">${mob?DS[i]:d}${used.has(i)?"":"<br><small>libre</small>"}</th>`).join("")}</tr>`;
+  MODS.forEach((m,mi)=>{
+    const [a,z]=m.split("–");
+    h+=`<tr><td class="time">${a}<span class="end"><br>${z}</span></td>`;
+    DAYS.forEach((_,di)=>{
+      const cell=grid[di][mi], clash=cell.length>1;
+      h+=`<td class="${clash?"clash":""}">${cell.map(e=>`<div class="ev ${e.ghost?"ghost":"clickable"}" style="--c:${e.c.c};--cl:${e.c.cl}" ${e.ghost?"":`data-code="${e.c.code}" role="button" tabindex="0"`} title="${e.c.name} · Sección ${e.s} · ${TYPE[e.x.t]} · ${e.x.sala}${e.ghost?"":" · Toca para cambiar o anular"}">
+        <b>${e.c.short}</b><span class="det">${e.s} · </span><span class="typ ${e.x.t}">${typLbl(e.x.t)}</span><span class="det"><br>${e.x.sala}</span></div>`).join("")}${clash?`<span class="clash-label">CHOQUE</span>`:""}</td>`;
+    });
+    h+="</tr>";
+  });
+  document.querySelectorAll(".cal-target").forEach(t=>t.innerHTML=h);
+  $("cal").innerHTML=h;
+  // aviso de vista previa fijada
+  const pb=$("pvBanner");
+  if(state.pin&&state.enrolled[state.pin.code]!==state.pin.sec){
+    const s=S(state.pin.code,state.pin.sec), cf=conflicts(state.pin.code,state.pin.sec), full=s.cupo[0]>=s.cupo[1];
+    pb.className="pv-banner show";
+    pb.innerHTML=`<span>👁 Vista previa: <b>${C(state.pin.code).short} ${state.pin.sec}</b>${cf.length?` · <span style="color:var(--err)">⚠ choca</span>`:""}</span>
+      <button class="btn small" onclick="state.pin=null;renderCourses();renderCal()">Quitar</button>
+      <button class="btn primary small" onclick="enroll('${state.pin.code}','${state.pin.sec}')">${full?"Lista de espera":"Inscribir"}</button>`;
+  } else pb.className="pv-banner";
+  $("fab").classList.toggle("pv",!!(state.pin&&state.enrolled[state.pin.code]!==state.pin.sec));
+}
+function renderSummary(){
+  const bl=Object.entries(state.enrolled).flatMap(([c,s])=>S(c,s).bl);
+  const days=new Set(bl.map(x=>x.d));
+  const free=DAYS.filter((_,i)=>!days.has(i));
+  const latest=bl.reduce((a,x)=>x.m>a.m?x:a,{m:-1});
+  const perDay=DAYS.map((_,i)=>bl.filter(x=>x.d===i).length);
+  const busiest=perDay.indexOf(Math.max(...perDay));
+  let clashes=0; const seen={}; bl.forEach(x=>{const k=x.d+"-"+x.m;seen[k]=(seen[k]||0)+1;if(seen[k]===2)clashes++});
+  const hrs=(bl.length*70/60);
+  const html=`
+   <div><div class="k">Días libres</div><div class="v">${free.length?free.join(", "):"Ninguno"}</div></div>
+   <div><div class="k">Salida más tarde</div><div class="v">${latest.m<0?"—":DAYS[latest.d]+" "+MODS[latest.m].slice(-5)}</div></div>
+   <div><div class="k">Día más cargado</div><div class="v">${bl.length?DAYS[busiest]+" ("+perDay[busiest]+" bloques)":"—"}</div></div>
+   <div><div class="k">Choques</div><div class="v" style="color:${clashes?"var(--err)":"var(--ok)"}">${clashes?clashes+" ⚠":"Ninguno ✓"}</div></div>`;
+  $("summary").innerHTML=html;
+  const n=Object.keys(state.enrolled).length;
+  $("kInsc").textContent=n;
+  $("kWait").textContent=Object.keys(state.wait).length;
+  $("tabWait").textContent=Object.keys(state.wait).length;
+  $("kHours").textContent=hrs.toFixed(1).replace(".0","")+" h";
+  $("kClash").textContent=clashes; $("kClash").style.color=clashes?"var(--err)":"";
+  return html;
+}
+
+/* ===================== INSCRITAS ===================== */
+function renderInscrito(sumHtml){
+  const e=Object.entries(state.enrolled);
+  $("sub-inscrito").innerHTML=`<div class="layout">
+    <div class="panel">
+      <h3>Asignaturas inscritas (${e.length} de ${MAX})</h3>
+      <p class="hint">Desde aquí puedes cambiar de sección o anular directamente en cada fila.</p>
+      ${e.length?`<table class="rt"><thead><tr><th>Clase de Asignatura</th><th>Cód. · Nombre Asignatura</th><th>Sección</th><th>Horario</th><th>Profesor(es)</th><th>Espacio Docente</th><th></th></tr></thead><tbody>
+      ${e.map(([code,id])=>{const c=C(code),s=S(code,id);return `<tr>
+        <td class="up" data-l="Clase de Asignatura">${c.kind}<br><span style="font-weight:400;color:var(--muted)">PENDIENTE</span></td>
+        <td data-l="Asignatura"><b>${c.name}</b><br><small style="color:var(--muted)">${code}</small></td>
+        <td data-l="Sección"><b>${code}-${id}</b></td>
+        <td class="full" data-l="Horario">${blkTxt(s.bl)}</td>
+        <td data-l="Profesor(es)">${profCell(s.p)}</td>
+        <td data-l="Espacio Docente">${salas(s)}<br><small style="color:var(--muted)">${s.campus}</small></td>
+        <td class="full" data-l=""><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" onclick="modify('${code}')">Modificar sección</button><button class="btn danger small" onclick="unenroll('${code}')">Anular inscripción</button></div></td></tr>`}).join("")}
+      </tbody></table>`:`<div class="empty">Aún no tienes asignaturas inscritas. <span class="link" onclick="setTab('ainscribir')">Ir a Asignaturas a Inscribir</span></div>`}
+      <div class="dnote"><b>Captura del portal</b> → antes había que marcar un checkbox y luego usar "Modificar sección"/"Anular inscripción" arriba de la tabla; ahora cada fila tiene sus propias acciones.</div>
+    </div>
+    <div class="panel"><h3>Mi horario</h3><p class="hint">Así queda tu semana con lo inscrito. Toca un ramo para cambiarlo o anularlo.</p><table class="cal cal-target"></table><div class="summary">${sumHtml}</div></div>
+  </div>`;
+}
+function renderAnuladas(){
+  $("sub-anuladas").innerHTML=state.anuladas.length?`<div class="panel"><table class="rt"><thead><tr><th>Cód. Asignatura</th><th>Nombre Asignatura</th><th>Sección</th><th>Fecha anulación</th></tr></thead><tbody>
+    ${state.anuladas.slice().reverse().map(a=>`<tr><td data-l="Cód. Asignatura">${a.code}</td><td data-l="Nombre">${a.name}</td><td data-l="Sección">${a.code}-${a.sec}</td><td data-l="Fecha anulación">${a.when}</td></tr>`).join("")}
+    </tbody></table></div>`:`<div class="empty">No has anulado asignaturas.</div>`;
+}
+function modify(code){state.open.add(code);setTab("ainscribir");renderCourses();setTimeout(()=>{const el=[...document.querySelectorAll(".srow")].find(r=>r.dataset.code===code);el&&el.scrollIntoView({behavior:"smooth",block:"center"})},50)}
+
+/* ===================== LISTA DE ESPERA ===================== */
+function renderWait(){
+  const e=Object.entries(state.wait);
+  $("waitlist").innerHTML=e.length?e.map(([code,w])=>{
+    const c=C(code), s=S(code,w.sec), cap=s.wait[1], pct=Math.max(5,100-(w.pos-1)/cap*100);
+    const cf=conflicts(code,w.sec);
+    return `<div class="wl">
+      <div class="pos" style="--p:${pct}"><div><span><b>${w.pos}°</b><br><small>de ${s.wait[0]} en fila</small></span></div></div>
+      <div><div style="font-weight:700;font-size:14.5px">${c.name} · Sección ${w.sec}</div>
+        <div style="color:var(--muted);font-size:12.5px;margin:3px 0 6px">${code} · ${profCell(s.p).replace(/<br>/g," ")}</div>
+        <div>${blkTxt(s.bl)}</div>
+        <div class="tags" style="margin-top:6px">
+          <span class="tag">Capacidad lista: ${cap}</span>
+          <span class="tag">${w.pos-1} persona${w.pos-1===1?"":"s"} antes que tú</span>
+          ${cf.length?`<span class="tag err">⚠ Si se libera cupo, choca con ${cf[0].c.short}</span>`:`<span class="tag ok">✓ Si se libera cupo, se inscribe automáticamente</span>`}
+        </div>
+        <label class="switch" style="margin-top:8px"><input type="checkbox" ${w.notify?"checked":""} onchange="state.wait['${code}'].notify=this.checked;toast('info','🔔','Notificaciones',this.checked?'Te avisaremos por correo y en el portal.':'Ya no recibirás avisos de esta lista.')"> Avisarme por correo cuando avance o se libere un cupo</label>
+      </div>
+      <div class="acts">
+        <button class="btn small" onclick="advance('${code}')" title="Solo para la demo">▶ Simular que alguien se baja</button>
+        <button class="btn small" onclick="modify('${code}')">Ver otras secciones</button>
+        <button class="btn danger small" onclick="leaveWait('${code}')">Borrar de lista de espera</button>
+      </div></div>`;
+  }).join(""):`<div class="empty">No estás en ninguna lista de espera.</div>`;
+}
+function advance(code){
+  const w=state.wait[code]; w.pos--;
+  const s=S(code,w.sec);
+  if(w.pos<=0){
+    delete state.wait[code];
+    const old=state.enrolled[code]; if(old) S(code,old).cupo[0]--;
+    state.enrolled[code]=w.sec; s.wait[0]=Math.max(0,s.wait[0]-1);
+    toast("ok","🎉","¡Se liberó un cupo!",`Quedaste inscrito en ${C(code).name}, sección ${w.sec}.${w.notify?" Te enviamos un correo de confirmación.":""}`);
+  } else {
+    s.wait[0]=Math.max(w.pos,s.wait[0]-1);
+    if(w.notify) toast("info","🔔","Avanzaste en la lista",`${C(code).short}: ahora estás en la posición ${w.pos}.`);
+  }
+  renderAll();
+}
+function leaveWait(code){
+  dialog("¿Salir de la lista de espera?",`Perderás tu posición (${state.wait[code].pos}°) en <b>${C(code).name}</b>. Esta acción no se puede deshacer.`,
+   [{l:"Cancelar"},{l:"Salir de la lista",cls:"danger",fn:()=>{S(code,state.wait[code].sec).wait[0]--;delete state.wait[code];toast("info","ℹ️","Saliste de la lista de espera",C(code).name);renderAll()}}]);
+}
+
+/* ===================== ACCIONES ===================== */
+function enroll(code,id){
+  const c=C(code), s=S(code,id), prev=state.enrolled[code];
+  if(!prev&&Object.keys(state.enrolled).length>=MAX) return toast("err","⛔","Límite alcanzado",`Puedes inscribir máximo ${MAX} asignaturas.`);
+  const full=s.cupo[0]>=s.cupo[1];
+  const go=()=>{
+    if(full){
+      const alts=c.secs.filter(x=>x.id!==id&&x.cupo[0]<x.cupo[1]);
+      dialog("Esta sección no tiene cupos",`<p><b>${c.name} · Sección ${id}</b> está completa (${s.cupo[1]}/${s.cupo[1]}).</p>
+        <p>Si te unes a la lista de espera quedarás en la <b>posición ${s.wait[0]+1} de ${s.wait[1]}</b> y te avisaremos cuando se libere un cupo.</p>
+        ${alts.length?`<p style="margin-bottom:4px">O inscribe una sección con cupos:</p>${alts.map(a=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><div><b>Sección ${a.id}</b> · ${a.cupo[1]-a.cupo[0]} cupos<br><small>${a.bl.map(x=>DS[x.d]+" "+MODS[x.m]).join(" · ")}</small></div><button class="btn small primary" onclick="closeDlg();enroll('${code}','${a.id}')">Inscribir ${a.id}</button></div>`).join("")}`:""}`,
+        [{l:"Cancelar"},{l:`Unirme a la lista (posición ${s.wait[0]+1})`,cls:"warn",fn:()=>process(()=>{s.wait[0]++;state.wait[code]={sec:id,pos:s.wait[0],notify:true};state.pin=null;
+          toast("warn","⏳","Quedaste en lista de espera",`${c.short} sección ${id}: posición ${s.wait[0]} de ${s.wait[1]}. Síguela en Asignaturas Inscritas › Lista de espera.`);renderAll()})}]);
+      return;
+    }
+    process(()=>{
+      if(prev) S(code,prev).cupo[0]--;
+      s.cupo[0]++; state.enrolled[code]=id; state.pin=null;
+      if(state.wait[code]&&state.wait[code].sec===id) delete state.wait[code];
+      state.open.delete(code);
+      toast("ok","✅",prev?"Sección modificada":"¡Inscripción exitosa!",prev?`${c.name}: de la sección ${prev} a la ${id}.`:`${c.name} · Sección ${id} ya aparece en tu horario.`);
+      renderAll();
+    });
+  };
+  const cf=conflicts(code,id);
+  if(cf.length){
+    dialog("⚠ Choque de horario",`<p>La sección <b>${id}</b> de <b>${c.name}</b> choca con:</p><ul>${cf.map(x=>`<li><b>${x.c.name}</b> — ${DAYS[x.d]} ${MODS[x.m]}</li>`).join("")}</ul><p>Puedes inscribirla igual; el choque quedará marcado en rojo en tu horario para que lo resuelvas después. Te recomendamos revisar otra sección.</p>`,
+      [{l:"Inscribir de todas formas",fn:go},{l:"Revisar otra sección",cls:"primary",fn:()=>{state.open.add(code);renderCourses()}}]);
+  } else go();
+}
+function unenroll(code){
+  const c=C(code), id=state.enrolled[code];
+  dialog("¿Anular inscripción?",`Vas a liberar tu cupo en <b>${c.name} · Sección ${id}</b>. Otra persona podría tomarlo inmediatamente.`,
+    [{l:"Cancelar"},{l:"Anular inscripción",cls:"danger",fn:()=>process(()=>{
+      S(code,id).cupo[0]--;delete state.enrolled[code];
+      const d=new Date();state.anuladas.push({code,name:c.name,sec:id,when:d.toLocaleDateString("es-CL")+" "+d.toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})});
+      toast("info","🗑️","Inscripción anulada",`${c.name} se quitó de tu horario. Queda registro en "Asignaturas Anuladas".`);renderAll()},"Anulando inscripción…")}]);
+}
+function process(fn,title="Procesando inscripción…"){
+  state.queue=Math.max(3,state.queue-Math.floor(Math.random()*40));
+  $("procT").textContent=title;
+  $("procS").innerHTML=`Hay alta demanda. Tu solicitud está en la fila (posición ~${state.queue}).<br><b>No cierres ni recargues la página</b>: no perderás tu lugar.`;
+  $("procO").classList.add("show"); const bar=$("procBar"); bar.style.transition="none"; bar.style.width="0";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition="width 1.3s linear";bar.style.width="100%"}));
+  setTimeout(()=>{$("procO").classList.remove("show");fn()},1400);
+}
+
+/* ===================== PROFESOR ===================== */
+function showProf(p){
+  const P=PROFS[p];
+  const secs=COURSES.flatMap(c=>c.secs.filter(s=>s.p===p).map(s=>`${c.short} ${s.id}`));
+  dialog(P.name,`<div class="rating-big"><div class="num">${P.r.toFixed(1)}</div><div>${stars(P.r)}<br><small style="color:var(--muted)">Encuesta docente · ${P.n} respuestas</small></div></div>
+    <div class="metric"><div><b>${P.apr}%</b><small>aprobación</small></div><div><b>${P.avg.toFixed(1)}</b><small>nota promedio del curso</small></div><div><b>${secs.length}</b><small>secciones este semestre</small></div></div>
+    <div class="tags">${P.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+    <h4 style="margin:14px 0 4px">Comentarios destacados</h4>
+    ${P.rev.map(r=>`<div class="review">"${r[0]}"<br>${stars(r[1])} <small>· ${r[2]} · anónimo</small></div>`).join("")}
+    <p style="font-size:12px;color:var(--muted);margin-top:12px">Datos de la encuesta docente respondida por estudiantes. La nota es el promedio del curso, no individual. Dicta: ${secs.join(", ")}.</p>
+    <div class="dnote"><b>P4 · "comentarios más destacados respecto al profesor y/o notas"</b> + <b>observación</b>: el perfil se vincula a la encuesta docente (puntaje, comentarios y puntuación).</div>`,
+   [{l:"Cerrar",cls:"primary"}]);
+}
+
+/* ===================== VERSIÓN 2 ===================== */
+// M1: mostrar las secciones ocultas por choque
+function showHidden(){state.f.hide=false;$("hideChk").checked=false;renderCourses()}
+// M2: acciones desde el calendario
+function calAction(code){
+  const c=C(code), id=state.enrolled[code]; if(!id) return;
+  const s=S(code,id);
+  dialog(`${c.name} · Sección ${id}`,`<p style="margin-top:0">${blkTxt(s.bl)}</p><p><span class="k">Profesor(es)</span><br>${profCell(s.p)}</p><p><span class="k">Espacio docente / Campus</span><br>${salas(s)} · ${s.campus}</p>`,
+    [{l:"Cerrar"},{l:"Anular inscripción",cls:"danger",fn:()=>unenroll(code)},{l:"Cambiar sección",cls:"primary",fn:()=>modify(code)}]);
+}
+document.addEventListener("click",e=>{const ev=e.target.closest(".ev.clickable");if(ev)calAction(ev.dataset.code)});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".ev.clickable")){e.preventDefault();calAction(e.target.dataset.code)}});
+// M4: ayuda
+function showHelp(){
+  const faq=[
+   ["¿Cómo armo mi horario?","Entra a «Asignaturas a Inscribir», toca «Ver secciones» en una asignatura, pasa el mouse o toca una sección para verla en el calendario y presiona «Inscribir»."],
+   ["¿Qué pasa si una sección choca con mi horario?","Por defecto se ocultan las secciones que chocan. Si decides verlas, cada una indica con qué ramo choca y el sistema te avisa antes de inscribirla."],
+   ["¿Cómo veo la evaluación de un profesor?","Toca «Ver evaluación» o el nombre del profesor en la tabla de secciones. Verás su calificación, el % de aprobación, la nota promedio y comentarios de estudiantes."],
+   ["¿Cómo cambio o anulo un ramo?","Toca el ramo en el calendario, o usa «Modificar sección» y «Anular inscripción» en «Asignaturas Inscritas»."],
+   ["¿Qué es la lista de espera?","Si una sección no tiene cupos, puedes unirte a la lista. Verás tu posición y te avisaremos cuando se libere un cupo."],
+   ["¿Qué significan CÁT, LAB y TAL?","Cátedra (clase teórica), Laboratorio y Taller."]];
+  dialog("Ayuda",`<div class="faq">${faq.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join("")}</div>
+    <div class="contact"><b>¿Sigues con dudas?</b><br>Mesa de ayuda académica · correo y teléfono de ejemplo (dato ficticio del prototipo)</div>`,
+    [{l:"Cerrar",cls:"primary"}]);
+}
+
+/* ===================== UI GENÉRICA ===================== */
+function dialog(t,body,btns){
+  $("dlgT").innerHTML=t;$("dlgB").innerHTML=body;
+  $("dlgF").innerHTML="";btns.forEach(x=>{const el=document.createElement("button");el.className="btn "+(x.cls||"");el.textContent=x.l;el.onclick=()=>{closeDlg();x.fn&&x.fn()};$("dlgF").appendChild(el)});
+  $("dlg").classList.add("show");
+}
+function closeDlg(){$("dlg").classList.remove("show")}
+$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")closeDlg()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDlg();closePhone()}});
+function toast(type,ic,t,msg,noLog){
+  const el=document.createElement("div");el.className="toast "+type;
+  el.innerHTML=`<span style="font-size:17px;line-height:1">${ic}</span><div><b>${t}</b><div style="font-size:12.5px;color:#444;margin-top:2px">${msg}</div></div>`;
+  $("toasts").appendChild(el);setTimeout(()=>el.remove(),5000);
+  if(noLog)return;
+  state.msgs.push({type,ic,t,msg,time:new Date().toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})});
+  $("msgCount").textContent=state.msgs.length; $("msgBtn").className="msgbtn "+type; $("lastMsg").textContent=`${t} — ${msg}`;
+}
+function showMsgs(){
+  dialog("Mensajes de esta sesión",state.msgs.length?`<div class="msglist">${state.msgs.slice().reverse().map(m=>`<div>${m.ic} <b>${m.t}</b> <small>· ${m.time}</small><br>${m.msg}</div>`).join("")}</div>
+    <div class="dnote"><b>P5 · "no sabía si había inscrito un ramo o no"</b> → historial de todo lo que pasó, siempre accesible desde la barra inferior (en el portal actual ese botón solo mostraba un error).</div>`:`<div class="empty">Aún no hay mensajes. Aquí verás la confirmación de cada inscripción, cambio o anulación.</div>`,[{l:"Cerrar",cls:"primary"}]);
+}
+function toggleNotes(){document.body.classList.toggle("notes");$("notesBtn").classList.toggle("on")}
+function setTab(t){
+  document.querySelectorAll("[data-t1]").forEach(b=>b.classList.toggle("active",b.dataset.t1===t));
+  $("tab-ainscribir").style.display=t==="ainscribir"?"":"none";$("tab-inscritas").style.display=t==="inscritas"?"":"none";
+}
+function setSub(t){
+  document.querySelectorAll("[data-t2]").forEach(b=>b.classList.toggle("active",b.dataset.t2===t));
+  ["inscrito","espera","anuladas"].forEach(x=>$("sub-"+x).style.display=x===t?"":"none");
+}
+function go(v){
+  document.body.classList.toggle("v-ins",v==="ins");
+  $("home").style.display=v==="home"?"":"none";$("ins").style.display=v==="ins"?"block":"none";
+  $("crumb").textContent=v==="ins"?"Inscripción de Asignaturas: ESTUDIANTE DEMO ⌄":"Inicio ⌄";window.scrollTo(0,0)
+}
+function restart(){state.pin=null;state.open=new Set();setTab("ainscribir");go("ins");renderAll()}
+function scrollCal(){
+  if($("tab-ainscribir").style.display==="none")setTab("ainscribir");
+  $("calPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function openPhone(){
+  const u=location.href.split("#")[0].split("?")[0]+"?embed=1";
+  $("phoneF").src=u;$("phoneO").classList.add("show");
+}
+function closePhone(){$("phoneO").classList.remove("show");$("phoneF").src="about:blank"}
+function renderAll(){renderCourses();const sum=renderSummary();renderInscrito(sum);renderCal();renderWait();renderAnuladas()}
+
+if(location.search.includes("embed"))document.body.classList.add("embed");
+let lastMob=isMobile();addEventListener("resize",()=>{if(isMobile()!==lastMob){lastMob=isMobile();renderCal()}});
+renderTiles();renderAll();go("home");
+</script>
+</body>
+</html>
