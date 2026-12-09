@@ -1,0 +1,50 @@
+audio 1: 3:25
+
+- Tarea 1: Buscar la asignatura según la información de los profesores.
+minuto: desde 3:50 hasta 5:20
+se demora 1:30min en realizar esta tarea.
+
+TRANSCRIPCIÓN – ENTREVISTA 3 (P3-F3)
+Archivo original: Audio_entrevista_3_P3-F3.mp4
+Tramo transcrito: 3:25 a 5:20
+Transcripción automática (Whisper) revisada. [?] = palabra o frase dudosa. [...] = la frase empezó antes del tramo.
+Sin identificación de hablantes.
+
+[3:25] [...] prototipo para buscar en base a la información del profesor, o sea, como alguna evaluación que ya han hecho los alumnos anteriores. O sea, como buscar pruebas anteriores y cosas así; más que nada, comentarios de qué le pareció el profesor al alumno. Como cosa de, no sé, voy a elegir un profe que no conozco y tener una sección de comentarios: "este profesor tanto, tanto, tanto", tal cual.
+[3:48] Ya. Lo que sí, aquí... ahí no sé cómo, nunca lo he buscado.
+[3:53] No, o sea, esto está en plan como [simulando?] tal cual el portal que está actualmente.
+[4:00] Ya, a ver, vamos a ver un poquito de mis [calificaciones?]... a lo cual este no [va a ver?], ¿no?
+[4:07] Sí, aquí está. Lo mismo [de] antes: elegir sección, pero también se puede ver la evaluación que tiene algún profe.
+[4:16] Ya, entonces...
+
+[4:18 – 5:20] El participante realiza la tarea hablando en voz muy baja. Solo se distinguen fragmentos sueltos:
+[4:18] Entonces... [en la lista de inscritas?] voy a inscribir la sección.
+[4:27] Ya... [... Rojas?], la sección.
+[4:36] [ininteligible] ... la primera sección [?].
+[4:44] Y también nos falta... [no hay evaluación?] ... [del curso?].
+[4:50] [ininteligible]
+[4:54] [... evaluación / calificación 5,1 ... 6,9?]
+[5:00 – 5:20] [ininteligible: murmullos mientras realiza la tarea]
+
+
+audio 2: 2:43
+
+- Tarea 1: Buscar la asignatura según la información de los profesores.
+minuto: desde 2:43 hasta 4:48
+se demora 55seg en realizar esta tarea.
+
+TRANSCRIPCIÓN – ENTREVISTA 4 (P4-F3)
+Archivo original: Audio_entrevista_4_P4-F3.mp4
+Tramo transcrito: 2:43 a 4:48
+Transcripción automática (Whisper) revisada. [?] = palabra o frase dudosa.
+Sin identificación de hablantes.
+
+[2:43] Primero, el segundo prototipo que tenemos, el otro, [está quedando?] enfocado en que se pueda buscar, elegir una asignatura con información previa de los profesores. Que esta información sería proporcionada por los mismos alumnos que tomaron con dicho profesor.
+[3:02] ¿Alguna opinión de los prototipos?
+
+[3:03 – 4:13] [Silencio: el participante revisa los prototipos]
+
+[4:18] La verdad es que el segundo prototipo lo siento mucho mejor.
+[4:22] Bueno, para saber, por ejemplo, el tema de cómo son los profesores y eso.
+[4:26] Porque, por ejemplo, para este segundo semestre yo [no?] conocía mucho a los profesores y de repente tenía que andar con otro compañero preguntando cómo es y así. Y eso me quitaba mucho más tiempo para poder elegir bien la clase.
+[4:41] Entonces, que tenga información del profesor, de cómo es su clase, evaluación y todo, es mucho mejor así.
